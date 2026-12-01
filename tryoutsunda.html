@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="su">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tryout SAS Bahasa Sunda Kelas 9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .hide { display: none !important; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-slate-50 to-teal-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-emerald-800 text-white shadow-lg sticky top-0 z-50 border-b border-emerald-700">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-700 p-2.5 rounded-xl border border-emerald-600 shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-xl text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm md:text-base leading-tight">SAS Bahasa Sunda Kelas 9</h1>
+                    <p class="text-xs text-emerald-200">Sumatif Akhir Semester - Kurikulum Merdeka</p>
+                </div>
+            </div>
+            <div id="header-timer" class="hide bg-emerald-900/90 px-3.5 py-1.5 rounded-xl border border-emerald-600 font-mono text-xs md:text-sm flex items-center space-x-2 shadow-inner">
+                <i class="fa-regular fa-clock text-amber-300 animate-pulse"></i>
+                <span id="timer-display" class="font-bold text-amber-200">45:00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl w-full mx-auto p-4 md:p-6 my-auto flex-grow flex flex-col justify-center">
+
+        <!-- SCREEN 1: START FORM -->
+        <section id="screen-start" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10 max-w-lg mx-auto w-full transition-all">
+            <div class="text-center mb-6">
+                <div class="inline-flex bg-emerald-100 text-emerald-700 p-4 rounded-2xl mb-3 shadow-sm">
+                    <i class="fa-solid fa-book-open-reader text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Wilujeng Sumping!</h2>
+                <p class="text-sm text-slate-500 mt-1">Lebetkeun identitas anjeun sateuacan ngawitan tryout soal pilihan ganda (30 Soal lengkep sareng ilustrasi gambar adat & suhunan).</p>
+            </div>
+
+            <form id="form-identity" onsubmit="startTryout(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nami Lengkap Siswa</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user text-xs"></i>
+                        </span>
+                        <input type="text" id="student-name" required placeholder="Conto: Neng Rara / Ujang Dani" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm bg-slate-50/50">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kelas / Rombel</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-school text-xs"></i>
+                        </span>
+                        <input type="text" id="student-class" required placeholder="Conto: IX A / IX B" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm bg-slate-50/50">
+                    </div>
+                </div>
+                <div class="pt-3">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center space-x-2">
+                        <span>Milai Tryout Ayeuna</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- SCREEN 2: QUIZ INTERACTIVE -->
+        <section id="screen-quiz" class="hide space-y-6">
+            <!-- Navigation Grid / Status Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <span class="text-xs text-slate-400 block font-semibold uppercase tracking-wider">SISWA PESERTA</span>
+                    <span id="badge-name" class="font-bold text-slate-800 text-sm"></span> (<span id="badge-class" class="text-slate-600 text-sm"></span>)
+                </div>
+                <div class="flex items-center space-x-1.5 overflow-x-auto w-full md:w-auto py-1 max-w-md" id="nav-dots">
+                    <!-- Dynamic question indicators -->
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-8">
+                <div class="flex justify-between items-center mb-4">
+                    <span id="question-category" class="bg-emerald-50 text-emerald-700 font-semibold text-xs px-3 py-1.5 rounded-lg uppercase tracking-wider border border-emerald-100">Kategori</span>
+                    <span id="question-counter" class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">Soal 1 ti 30</span>
+                </div>
+
+                <h3 id="question-text" class="text-base md:text-lg font-semibold text-slate-900 mb-6 leading-relaxed">Pertanyaan soal...</h3>
+
+                <!-- Image container if question has illustration -->
+                <div id="question-image-container" class="mb-6 hide bg-slate-50/80 p-4 rounded-2xl border border-slate-200 text-center shadow-inner">
+                    <div id="svg-illustration-wrapper" class="flex justify-center items-center overflow-hidden">
+                        <!-- Rendered SVG illustration -->
+                    </div>
+                    <p id="question-image-caption" class="text-xs text-slate-600 font-medium mt-3 italic">Ilustrasi Gambar Soal</p>
+                </div>
+
+                <!-- Options list -->
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Options injected by JS -->
+                </div>
+
+                <!-- Footer Navigation Buttons -->
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100 gap-3">
+                    <button id="btn-prev" onclick="prevQuestion()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 md:px-5 py-2.5 rounded-xl transition text-xs md:text-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Sateuacanna</span>
+                    </button>
+                    <button id="btn-next" onclick="nextQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 md:px-6 py-2.5 rounded-xl transition text-xs md:text-sm flex items-center space-x-2 shadow-md shadow-emerald-600/20">
+                        <span>Salajengna</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                    <button id="btn-submit" onclick="confirmSubmit()" class="hide bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 md:px-6 py-2.5 rounded-xl transition text-xs md:text-sm shadow-md shadow-amber-600/20 flex items-center space-x-2">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>Réngsé & Kumpulkeun</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: RESULT SCREEN -->
+        <section id="screen-result" class="hide bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-8 max-w-2xl mx-auto w-full text-center space-y-6">
+            <div class="inline-flex bg-emerald-100 text-emerald-600 p-4 rounded-2xl shadow-sm">
+                <i class="fa-solid fa-award text-3xl"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Hasil Tryout SAS Bahasa Sunda</h2>
+                <p class="text-sm text-slate-500 mt-1">Hatur nuhun, tés parantos réngsé dilaksanakeun.</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 grid grid-cols-2 gap-4 text-left shadow-inner">
+                <div>
+                    <span class="text-xs text-slate-400 block font-semibold uppercase">NAMA SISWA</span>
+                    <span id="res-name" class="font-bold text-slate-800 text-sm md:text-base"></span>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 block font-semibold uppercase">KELAS</span>
+                    <span id="res-class" class="font-bold text-slate-800 text-sm md:text-base"></span>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 block font-semibold uppercase">SKOR AKHIR</span>
+                    <span id="res-score" class="font-extrabold text-emerald-600 text-3xl">0</span>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 block font-semibold uppercase">LERES / SALAH</span>
+                    <span class="font-bold text-slate-800 text-xs md:text-sm"><span id="res-correct" class="text-emerald-600">0</span> Leres / <span id="res-wrong" class="text-rose-600">0</span> Salah</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
+                <button onclick="downloadPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center space-x-2 text-sm">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Download Hasil PDF</span>
+                </button>
+                <button onclick="restartTryout()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-6 rounded-xl transition text-sm flex items-center justify-center space-x-2 border border-slate-200">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Ulangi Tryout</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-200 mt-8 bg-white/50">
+        Tryout SAS Bahasa Sunda Kelas 9 &copy; 2026 - Kurikulum Merdeka
+    </footer>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        // High-fidelity SVG Illustrations matching user's document requirements
+        const svgIllustrations = {
+            parak: `
+                <svg viewBox="0 0 650 260" class="w-full max-w-lg h-auto rounded-2xl shadow bg-gradient-to-b from-amber-50/80 to-emerald-50/80 border border-amber-200">
+                    <rect width="650" height="260" fill="#fcfaf2"/>
+                    <!-- Mountain Landscape Background -->
+                    <path d="M0 210 Q 162 180, 325 210 Q 487 240, 650 210 L 650 260 L 0 260 Z" fill="#047857" opacity="0.15"/>
+                    <rect x="20" y="195" width="610" height="10" fill="#b45309" rx="3"/>
+                    
+                    <!-- People carrying rice trays (seren taun procession) -->
+                    <!-- Person 1 -->
+                    <g transform="translate(60, 0)">
+                        <circle cx="50" cy="115" r="14" fill="#065f46"/>
+                        <path d="M34 195 L34 135 Q50 125 66 135 L66 195 Z" fill="#047857"/>
+                        <!-- Yellow Tray with Rice bundles -->
+                        <ellipse cx="50" cy="98" rx="46" ry="12" fill="#fbbf24"/>
+                        <path d="M20 92 Q50 50 80 92 Z" fill="#d97706"/>
+                        <!-- Sundanese Headtie (Ikat Kepala) -->
+                        <path d="M36 108 Q50 102 64 108" stroke="#1e293b" stroke-width="4" fill="none"/>
+                    </g>
+
+                    <!-- Person 2 -->
+                    <g transform="translate(190, 0)">
+                        <circle cx="50" cy="115" r="14" fill="#065f46"/>
+                        <path d="M34 195 L34 135 Q50 125 66 135 L66 195 Z" fill="#047857"/>
+                        <ellipse cx="50" cy="98" rx="46" ry="12" fill="#fbbf24"/>
+                        <path d="M20 92 Q50 50 80 92 Z" fill="#d97706"/>
+                        <path d="M36 108 Q50 102 64 108" stroke="#1e293b" stroke-width="4" fill="none"/>
+                    </g>
+
+                    <!-- Person 3 (Center) -->
+                    <g transform="translate(320, 0)">
+                        <circle cx="50" cy="110" r="15" fill="#065f46"/>
+                        <path d="M33 195 L33 130 Q50 120 67 130 L67 195 Z" fill="#047857"/>
+                        <ellipse cx="50" cy="92" rx="48" ry="13" fill="#f59e0b"/>
+                        <path d="M18 85 Q50 40 82 85 Z" fill="#b45309"/>
+                        <path d="M35 103 Q50 97 65 103" stroke="#1e293b" stroke-width="4" fill="none"/>
+                    </g>
+
+                    <!-- Person 4 -->
+                    <g transform="translate(450, 0)">
+                        <circle cx="50" cy="115" r="14" fill="#065f46"/>
+                        <path d="M34 195 L34 135 Q50 125 66 135 L66 195 Z" fill="#047857"/>
+                        <ellipse cx="50" cy="98" rx="46" ry="12" fill="#fbbf24"/>
+                        <path d="M20 92 Q50 50 80 92 Z" fill="#d97706"/>
+                        <path d="M36 108 Q50 102 64 108" stroke="#1e293b" stroke-width="4" fill="none"/>
+                    </g>
+
+                    <text x="325" y="32" font-family="Plus Jakarta Sans" font-size="14" font-weight="bold" fill="#78350f" text-anchor="middle">Arak-arakan Paré / Seren Taun Warga Pilemburan</text>
+                </svg>
+            `,
+            suhunan: `
+                <svg viewBox="0 0 600 320" class="w-full max-w-lg h-auto rounded-2xl shadow bg-white border border-slate-200">
+                    <rect width="600" height="320" fill="#f8fafc"/>
+                    
+                    <!-- 4 Traditional Sundanese Roof Styles (Jolopong, Julang Ngapak, Parahu Kumureb, Capit Gunting) -->
+                    <!-- 1. Jolopong -->
+                    <g transform="translate(25, 20)">
+                        <rect width="260" height="125" fill="#ffffff" rx="10" stroke="#e2e8f0"/>
+                        <polygon points="25,75 130,35 235,75" fill="#059669"/>
+                        <rect x="110" y="75" width="40" height="50" fill="#cbd5e1" rx="2"/>
+                        <text x="130" y="105" font-family="Plus Jakarta Sans" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">1. Suhunan Jolopong</text>
+                    </g>
+
+                    <!-- 2. Julang Ngapak -->
+                    <g transform="translate(315, 20)">
+                        <rect width="260" height="125" fill="#ffffff" rx="10" stroke="#e2e8f0"/>
+                        <polygon points="25,75 130,30 235,75" fill="#047857"/>
+                        <!-- Curved outer wings -->
+                        <path d="M 115 30 Q 130 10, 145 30" stroke="#065f46" stroke-width="5" fill="none"/>
+                        <rect x="110" y="75" width="40" height="50" fill="#cbd5e1" rx="2"/>
+                        <text x="130" y="105" font-family="Plus Jakarta Sans" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">2. Julang Ngapak</text>
+                    </g>
+
+                    <!-- 3. Parahu Kumureb -->
+                    <g transform="translate(25, 165)">
+                        <rect width="260" height="125" fill="#ffffff" rx="10" stroke="#e2e8f0"/>
+                        <polygon points="25,75 130,45 235,75" fill="#0d9488"/>
+                        <polygon points="25,75 130,105 235,75" fill="#0f766e" opacity="0.6"/>
+                        <text x="130" y="105" font-family="Plus Jakarta Sans" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">3. Parahu Kumureb (Tibalik)</text>
+                    </g>
+
+                    <!-- 4. Capit Gunting -->
+                    <g transform="translate(315, 165)">
+                        <rect width="260" height="125" fill="#ffffff" rx="10" stroke="#e2e8f0"/>
+                        <polygon points="25,75 130,35 235,75" fill="#115e59"/>
+                        <!-- Crossing rooftop sticks -->
+                        <line x1="110" y1="20" x2="150" y2="60" stroke="#92400e" stroke-width="4"/>
+                        <line x1="150" y1="20" x2="110" y2="60" stroke="#92400e" stroke-width="4"/>
+                        <text x="130" y="105" font-family="Plus Jakarta Sans" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">4. Capit Gunting / Tagog</text>
+                    </g>
+                </svg>
+            `
+        };
+
+        // Complete 30 Questions Database based on PDF and User Requirements
+        const quizData = [
+            {
+                category: "Girang Acara / MC",
+                question: "Dina hiji acara paturay tineung kelas IX, girang acara kudu nyaluyukeun gaya basa jeung lentong (intonasi) dumasar kana kaayaan rohangan sarta saha waé anu hadir. Upami aya pupuhu sakola, kolot murid, sarta réréncangan sakelas, sikep komunikasi anu paling merenah pikeun girang acara nyaéta ....",
+                options: [
+                    "a. ngagunakeun basa loma pinuh ku kekecapan gaul sangkan suasana teu kaku teuing",
+                    "b. ngagunakeun basa hormat ka nu dipihormat anu disaluyukeun jeung laras acara resmi sakola",
+                    "c. maca téks sagemblengna kalawan gancang sangkan waktuna téréh réngsé",
+                    "d. nyelang ku heureuy anu ngahina salah sahiji pamilon sangkan pamiarsa seuri"
+                ],
+                answer: 1
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Perhatikeun kalimah ieu: \"Kanggo ngawitan ieu acara, mangga urang sami-sami maoskeun basmalah sasarengan.\" Dina runtuyan kagiatan girang acara, kalimah éta biasana diucapkeun nalika...",
+                options: [
+                    "a. nutup sakabéh runtuyan acara kalawan resmi",
+                    "b. ngenalkeun sarta ngahaturkeun nuhun ka sponsor acara",
+                    "c. nganteurkeun pamilon asup kana kagiatan inti sanggeus bubuka",
+                    "d. méré pépéling ka pamiarsa sangkan kaluar ti rohangan"
+                ],
+                answer: 2
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Girang acara keur mingpin kagiatan seminar kaséhatan rumaja. Tiba-tiba narasumber kahiji telat datang 15 menit kusabab macét di jalan, padahal pamiarsa geus siap. Strategi HOTS anu paling tepat dilakukeun ku girang acara nyaéta...",
+                options: [
+                    "a. ngeureunkeun acara samentara sarta méré paréntah ka pamiarsa pikeun bubar heula",
+                    "b. ngalengkepan waktos ku ngabahas materi sacara ngarawu tanpa méré katerangan naon-naon",
+                    "c. ngajaga suasana tetep kondusif ku cara nyieun ice breaking sarta mindahkeun heula sési anu bisa didahulukeun",
+                    "d. nyalahkeun kaayaan macét sacara berkepanjangan bari ngarasa ambek di hareupeun pamiarsa"
+                ],
+                answer: 2
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Baca sempalan prolog ieu: 'Wilujeng sumping ka para wargi anu ku sim kuring dipihormat. Mugia kurnia Gusti Nu Maha Suci salawasna ngalimpahan ka urang sadaya.' Unsur utama anu aya dina éta sempalan prolog girang acara nyaéta...",
+                options: [
+                    "a. pangbagéa jeung du'a panganteur saméméh asup kana eusi acara",
+                    "b. kacindekan hasil sawala sarta pangjurung laku ka pamilon",
+                    "c. panyeluk ngajak pamiarsa pikeun ngadémonstrasikeun kaahlian",
+                    "d. laporan kauangan panitia kagiatan ti awal nepi ka ahir"
+                ],
+                answer: 0
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Naon bédana anu paling atra antara girang acara (MC) dina acara semi-resmi di sakola jeung panata acara / pranatacara dina upacara adat Sunda?",
+                options: [
+                    "a. Girang acara teu meunang maké catetan, sedengkeun pranatacara kudu ngapalkeun sakabéh omongan",
+                    "b. Girang acara miboga kalaluasaan nyaluyukeun suasana, sedengkeun pranatacara leuwih kaiket ku pakem jeung tata krama adat",
+                    "c. Girang acara ngan saukur ngucapkeun salam pambuka, sedengkeun pranatacara ngan ngucapkeun salam panutup",
+                    "d. Girang acara teu merlukeun pangaweruh ngeunaan runtuyan acara, sedengkeun pranatacara merlukeun"
+                ],
+                answer: 1
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Nalika nyusun rundown atawa catetan girang acara pikeun kagiatan milangkala sakola, girang acara nuliskeun waktos, runtuyan kagiatan, sarta saha anu baris midang. Tujuan utama nyusun catetan éta saméméh acara dimimitian nyaéta...",
+                options: [
+                    "a. pikeun ngurangan kawajiban panitia dina nyiapkeun panggung",
+                    "b. pikeun mastikeun transisi antar-sési lancar, tartib, sarta luyu jeung alokasi waktu",
+                    "c. pikeun ngaganti tugas pupuhu panitia dina mutuskeun kawijakan",
+                    "d. pikeun nambahan durasi acara sanajan pamiarsa geus bosen"
+                ],
+                answer: 1
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Perhatikeun kalimah ieu: 'Hatur nuhun ka sadayana, sim kuring pamit undur diri, hapunten bilih aya cariosan anu kirang merenah.' Kalimah éta paling merenah dipaké dina bagian...",
+                options: [
+                    "a. bubuka saméméh sambutan pupuhu",
+                    "b. panganteur maca du'a",
+                    "c. panutup dina tungtung acara",
+                    "d. ngenalkeun tamu undangan"
+                ],
+                answer: 2
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Dina kagiatan lomba pasanggiri pupuh antar-kelas, girang acara ngagunakeun lentong (intonasi) anu sumanget tapi tetep sopan nalika ngajurung pamiarsa, sarta rada tenang nalika ngawanohkeun déwan juri. Pangaruh tina variasi lentong éta kana jalanna acara nyaéta...",
+                options: [
+                    "a. ngajadikeun pamiarsa bingung nangkep maksud unggal sési",
+                    "b. ngawangun dinamika suasana sangkan pamiarsa teu gampang bosen",
+                    "c. ngaleungitkeun wibawa girang acara di hareupeun peserta lomba",
+                    "d. ngalambatkeun unggal pasanggiri anu geus dijadwalkeun"
+                ],
+                answer: 1
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Upami girang acara salah nyebutkeun gelar atawa jabatan salah saurang tamu undangan anu dipihormat, kumaha sikep anu paling bijaksana pikeun ngoméan kasalahan éta?",
+                options: [
+                    "a. pura-pura teu nyaho sarta neruskeun acara siga taya kajadian",
+                    "b. méré klarifikasi sopan sarta nyuhunkeun hampura sacara singget bari teu ngaganggu alur acara",
+                    "c. eureun heula salami sapuluh menit pikeun nanyakeun ka panitia di tukang panggung",
+                    "d. mindahkeun tanggung jawab kasalahan ka pamiarsa anu diuk di hareup"
+                ],
+                answer: 1
+            },
+            {
+                category: "Girang Acara / MC",
+                question: "Perhatikeun dua kalimah ieu: (1) 'Mangga ka Bapa Kapala Sakola dihaturanan ka payun pikeun ngadugikeun sambutan.' (2) 'Hayu ka Pa Kepsek, geura ka hareup ngomong heula.' Evaluasi anu bener ngeunaan kadua kalimah éta dina konteks girang acara resmi nyaéta...",
+                options: [
+                    "a. kalimah (1) merenah dilarapkeun, sedengkeun kalimah (2) kirang merenah kusabab maké ragam basa anu teu luyu jeung kaayaan resmi",
+                    "b. kalimah (2) leuwih merenah kusabab leuwih pondok jeung gampang kaharti ku barudak",
+                    "c. kadua kalimah éta sarua benerna pikeun sakabéh jenis acara resmi",
+                    "d. kadua kalimah éta teu meunang dipaké ku girang acara dina kagiatan naon waé"
+                ],
+                answer: 0
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Unggal taun sanggeus panén paré réngsé, warga di Kampung Girimukti sok ngumpul pikeun ngarak beungkeutan paré sarta ngadu'a babarengan minangka tanda sukur kana rejeki hasil tatanén. Upacara adat anu dilaksanakeun dina éta carita katelah...",
+                options: [
+                    "A. tingkeban",
+                    "B. sérén taun",
+                    "C. ngaruwat imah",
+                    "D. babarit walungan"
+                ],
+                answer: 1
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Isuk-isuk di Kampung Sukajaya, jalanna pinuh ku leutak sarta ruruntuhan dahan tangkal sanggeus hujan badag. Teu lila, kokolot kampung ngeprikeun warga sangkan kaluar mawa pacul, sapu, jeung parabot pikeun meresihan jalan babarengan tanpa pamrih. Kabiasaan gawé babarengan dina carita éta disebut...",
+                options: [
+                    "A. gotong royong",
+                    "B. papacangan",
+                    "C. seserahan",
+                    "D. nyawér"
+                ],
+                answer: 0
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Nyi Éuis keur kakandungan anak kahiji anu geus nincak umur tujuh bulan. Kulawargana ngayakeun kagiatan ngadu'akeun kasalametan indung jeung jabang bayi sarta nyadiakeun rujak kanari jeung cai kalapa ngora pikeun dipabagikeun ka tatangga. Tradisi anu dilaksanakeun ku kulawarga Nyi Éuis nyaéta...",
+                options: [
+                    "A. sérén taun",
+                    "B. leuitan",
+                    "C. tingkeban",
+                    "D. mitembeyan"
+                ],
+                answer: 2
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Dina hiji poé, Mang Adang rék mimiti ngawangun imah anyar di pilemburan. Saméméh tihang imah ditancebkeun, warga tatangga diondang ngariung pikeun ngadu'a babarengan sangkan imahna aman, tumaninah, sarta mawa berkah. Tujuan utama tina kagiatan ngadu'a saméméh ngadegkeun imah dina éta carita nyaéta...",
+                options: [
+                    "A. ménta kasalametan, kalancaran, sarta ngaraketkeun duduluran jeung tatangga",
+                    "B. ngitung biaya bahan wangunan anu paling murah di pasar",
+                    "C. nangtukeun wates tanah ku cara ngaguratkeun garis beureum",
+                    "D. ngaganti sakabéh aturan adat anu geus aya ti baheula"
+                ],
+                answer: 0
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Di sabudeureun pilemburan Kampung Naga atawa kampung adat séjénna, aya leuweung anu dijaga kalawan aturan ketat. Warga teu meunang nuar kai atawa moro sato sakarepna di dinya sangkan sumber cai tetep aya sarta alam teu ruksak. Istilah pikeun leuweung anu dijaga ku aturan adat éta nyaéta...",
+                options: [
+                    "A. leuweung larangan",
+                    "B. sawah gogo",
+                    "C. kebon awi",
+                    "D. tegal jukut"
+                ],
+                answer: 0
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Nalika imah Salim katarajang musibah kahuruan, para tatangga gancang datang mawa pakéan, dahareun, sarta mantuan meresihan ruruntuhan imahna. Sikep tatangga anu nembongkeun rasa nyaah jeung tulung-tinulungan dina éta carita ngagambarkeun ajén...",
+                options: [
+                    "A. silih asih jeung tulung-tinulungan",
+                    "B. paséa parebut wates kebon",
+                    "C. ngandelkeun batur tanpa usaha",
+                    "D. ngabédakeun status sosial warga"
+                ],
+                answer: 0
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Dina jaman baheula, hasil panén paré di pilemburan teu langsung dijual kabéh, tapi disimpen heula di hiji wangunan kayu anu dijieun luhur ti taneuh sangkan aman tina beurit jeung beueus. Wangunan panyimpenan paré tradisional dina budaya Sunda disebut ....",
+                options: [
+                    "A. saung lisung",
+                    "B. leuit",
+                    "C. balé désa",
+                    "D. pendopo"
+                ],
+                answer: 1
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Perhatikeun ilustrasi arak-arakan paré di handap. Dina éta kagiatan, kolot, rumaja, jeung barudak milu leumpang babarengan mawa hasil bumi bari ngajaga katartiban. Ajén sosial anu paling nonjol tina kalibetna sakabéh lapisan umur dina carita gambar éta nyaéta ....",
+                imageType: "parak",
+                caption: "Ilustrasi Arak-arakan Paré / Seren Taun Warga Pilemburan",
+                options: [
+                    "A. kabersamaan sarta ngawariskeun ajén budaya ti kolot ka generasi ngora",
+                    "B. ngabédakeun tugas dumasar kana pangkat jeung kakayaan",
+                    "C. ngurangan interaksi sosial antarwarga pilemburan",
+                    "D. ngaganti kagiatan tatanén jadi kagiatan dagang wungkul"
+                ],
+                answer: 0
+            },
+            {
+                category: "Arsitektur Imah Adat Sunda",
+                question: "Perhatikeun gambar rupa-rupa suhunan imah adat Sunda di handap. Suhunan imah anu katelah boga wangun parahu nangkub (tibalik) nyaéta...",
+                imageType: "suhunan",
+                caption: "Ilustrasi Ragam Suhunan Imah Adat Sunda (Jolopong, Julang Ngapak, Parahu Kumureb, Capit Gunting)",
+                options: [
+                    "A. Jolopong",
+                    "B. Parahu Kumureb",
+                    "C. Julang Ngapak",
+                    "D. Tagog Anjing"
+                ],
+                answer: 1
+            },
+            {
+                category: "Adat Istiadat Pilemburan",
+                question: "Di hiji kampung, aya warga anu mimiti ngarasa teu paduli kana kagiatan gotong royong sarta leuwih milih cicing di imah sorangan nalika aya kagiatan warga. Upami kabiasaan éta diturutan ku sakabéh warga, naon akibatna kana kahirupan di pilemburan?",
+                options: [
+                    "A. rasa duduluran jeung gotong royong bakal laun-laun pareum",
+                    "B. jalan kampung bakal beuki beresih tanpa gawé babarengan",
+                    "C. kasalametan lingkungan bakal beuki kuat sacara otomatis",
+                    "D. upacara adat bakal beuki ramé tanpa aya nu ngurus"
+                ],
+                answer: 0
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Dina basa Sunda, pakeman basa nyaéta ....",
+                options: [
+                    "A. kekecapan anu harti sabenerna bisa robah iraha waé dumasar kana kahayang nu nyarita",
+                    "B. susunan kecap atawa kalimah anu geus maneuh sarta miboga harti injeuman atawa pépéling anu tangtu",
+                    "C. basa kasar anu ngan dipaké nalika paséa atawa heureuy jeung babaturan",
+                    "D. carita pondok anu eusina fiksi ngeunaan kahirupan di pilemburan"
+                ],
+                answer: 1
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Perhatikeun kalimah ieu: \"Budak téh ti leuleutik geus leutik burih, teu wani nyanghareupan masalah sorangan.\" Harti babasan leutik burih dina éta kalimah nyaéta...",
+                options: [
+                    "A. beuteungna leutik pisan",
+                    "B. gancang pundung atawa euweuh kawani",
+                    "C. pinter sarta gancang paham",
+                    "D. loba dahar tapi teu lintuh"
+                ],
+                answer: 1
+            },
+            {
+                category: "Pakeman Basa",
+                question: "\"Tong sok gedé hulu mun meunang peunteun alus, bisi matak dijauhan ku babaturan.\" Kecap gedé hulu kaasup kana...",
+                options: [
+                    "A. babasan anu hartina sombong atawa adigung",
+                    "B. paribasa anu hartina getol usaha",
+                    "C. cacandran anu hartina ramalan alam",
+                    "D. uga anu hartina pépéling karuhun"
+                ],
+                answer: 0
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Paribasa Sunda \"Kudu bisa ngeureut neundeun mun hayang hirup merenah ka hareupna\" miboga harti...",
+                options: [
+                    "A. pinter ngatur rejeki, hemat, sarta nyimpen pikeun kabutuhan ka hareup",
+                    "B. resep motong lawon sarta nyimpen kaén di lomari",
+                    "C. gancang ngahabiskeun duit pikeun kapentingan samentara",
+                    "D. teu paduli kana kaayaan ékonomi kulawarga"
+                ],
+                answer: 0
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Mana di handap ieu anu kaasup kana conto paribasa dina basa Sunda...",
+                options: [
+                    "A. handap asor",
+                    "B. panjang leungeun",
+                    "C. cul dogdog tinggal igel",
+                    "D. amis budi"
+                ],
+                answer: 2
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Harti babasan panjang leungeun dina kalimah \"Sing ati-ati mun nitipkeun barang, bisi aya nu panjang leungeun\" nyaéta...",
+                options: [
+                    "A. leungeunna panjang pisan",
+                    "B. resep cokot-cokot barang batur atawa sok maling",
+                    "C. gancang mantuan batur nu keur susah",
+                    "D. pinter nulis dina kertas panjang"
+                ],
+                answer: 1
+            },
+            {
+                category: "Pakeman Basa",
+                question: "\"Ari gawé téh ulah gampang réngkol, kudu istiqamah nepi ka bérés.\" Ungkara gampang réngkol ngandung harti ....",
+                options: [
+                    "A. gampang méngkolkeun jalan",
+                    "B. gampang robah pendirian atawa gampang pegat sumanget",
+                    "C. gampang diajar basa asing",
+                    "D. gampang manggihan tempat ulin"
+                ],
+                answer: 1
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Perhatikeun paribasa ieu: \"Uyah mah moal téhét kana cai.\" Naon maksud tina éta paribasa?",
+                options: [
+                    "A. uyah sok gancang leyur dina cai panas",
+                    "B. watek atawa kabiasaan kolot biasana bakal nurun ka anakna",
+                    "C. cai laut rasana asin alatan loba uyah",
+                    "D. jalma beunghar moal daék campur jeung jalma miskin"
+                ],
+                answer: 1
+            },
+            {
+                category: "Pakeman Basa",
+                question: "\"Manéhna mah hampang birit, mun dititah ku kolot sok langsung rikat.\" Harti babasan hampang birit nyaéta ....",
+                options: [
+                    "A. gancang dititah, daékan, sarta henteu kedul",
+                    "B. beurat awakna nalika lumpat",
+                    "C. sok lila mun diuk di korsi",
+                    "D. gampang ambek mun diganggu"
+                ],
+                answer: 0
+            },
+            {
+                category: "Pakeman Basa",
+                question: "Ungkara cul dogdog tinggal igel mindeng dipaké pikeun ngagambarkeun jalma anu...",
+                options: [
+                    "A. ngahijikeun deux kagiatan sangkan leuwih gancang réngsé",
+                    "B. ninggalkeun pagawean atawa kawajiban utama kusabab katarik ku kagiatan séjén anu can puguh hasilna",
+                    "C. diajar nabeuh dogdog bari ngigel di panggung",
+                    "D. nyimpen alat kasenian tradisional di imah"
+                ],
+                answer: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let studentInfo = { name: "", classRoom: "" };
+        let timerInterval = null;
+        let timeLeft = 45 * 60; // 45 minutes in seconds
+
+        function startTryout(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("student-name").value.trim();
+            const classInput = document.getElementById("student-class").value.trim();
+
+            if (!nameInput || !classInput) {
+                alert("Mangga lengkepan nami sareng kelas anjeun heula!");
+                return;
+            }
+
+            studentInfo.name = nameInput;
+            studentInfo.classRoom = classInput;
+
+            document.getElementById("screen-start").classList.add("hide");
+            document.getElementById("screen-quiz").classList.remove("hide");
+            document.getElementById("header-timer").classList.remove("hide");
+
+            document.getElementById("badge-name").innerText = studentInfo.name;
+            document.getElementById("badge-class").innerText = studentInfo.classRoom;
+
+            initNavDots();
+            loadQuestion(0);
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Waktos parantos séép! Tés bade otomatis dikumpulkeun.");
+                    submitQuiz();
+                    return;
+                }
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById("timer-display").innerText = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function initNavDots() {
+            const container = document.getElementById("nav-dots");
+            container.innerHTML = "";
+            quizData.forEach((_, idx) => {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.id = `nav-dot-${idx}`;
+                dot.className = "w-8 h-8 rounded-xl text-xs font-semibold flex items-center justify-center border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0";
+                dot.innerText = idx + 1;
+                dot.onclick = () => goToQuestion(idx);
+                container.appendChild(dot);
+            });
+            updateNavDots();
+        }
+
+        function updateNavDots() {
+            quizData.forEach((_, idx) => {
+                const dot = document.getElementById(`nav-dot-${idx}`);
+                if (!dot) return;
+                dot.className = "w-8 h-8 rounded-xl text-xs font-semibold flex items-center justify-center border transition shrink-0 ";
+                if (idx === currentQuestionIndex) {
+                    dot.className += "bg-emerald-600 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-200";
+                } else if (userAnswers[idx] !== null) {
+                    dot.className += "bg-emerald-50 text-emerald-700 border-emerald-300";
+                } else {
+                    dot.className += "bg-slate-100 text-slate-600 border-slate-200";
+                }
+            });
+        }
+
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            const q = quizData[index];
+
+            document.getElementById("question-category").innerText = q.category;
+            document.getElementById("question-counter").innerText = `Soal ${index + 1} ti ${quizData.length}`;
+            document.getElementById("question-text").innerText = q.question;
+
+            // Handle Custom Illustration Images
+            const imgContainer = document.getElementById("question-image-container");
+            const svgWrapper = document.getElementById("svg-illustration-wrapper");
+            const imgCaption = document.getElementById("question-image-caption");
+
+            if (q.imageType && svgIllustrations[q.imageType]) {
+                imgContainer.classList.remove("hide");
+                svgWrapper.innerHTML = svgIllustrations[q.imageType];
+                imgCaption.innerText = q.caption || "Ilustrasi Soal";
+            } else {
+                imgContainer.classList.add("hide");
+                svgWrapper.innerHTML = "";
+            }
+
+            // Options
+            const optContainer = document.getElementById("options-container");
+            optContainer.innerHTML = "";
+            q.options.forEach((opt, optIdx) => {
+                const isSelected = userAnswers[index] === optIdx;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `w-full text-left p-4 rounded-2xl border text-sm md:text-base font-medium transition flex items-start space-x-3.5 ${
+                    isSelected 
+                        ? "bg-emerald-50/90 border-emerald-500 text-emerald-900 shadow-sm ring-1 ring-emerald-300" 
+                        : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700"
+                }`;
+                
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 text-xs font-bold mt-0.5 ${isSelected ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm' : 'border-slate-300 text-slate-500 bg-slate-50'}">
+                        ${String.fromCharCode(65 + optIdx)}
+                    </span>
+                    <span class="flex-grow">${opt.substring(2)}</span>
+                `;
+                btn.onclick = () => selectOption(index, optIdx);
+                optContainer.appendChild(btn);
+            });
+
+            document.getElementById("btn-prev").style.display = index === 0 ? "none" : "flex";
+            if (index === quizData.length - 1) {
+                document.getElementById("btn-next").classList.add("hide");
+                document.getElementById("btn-submit").classList.remove("hide");
+            } else {
+                document.getElementById("btn-next").classList.remove("hide");
+                document.getElementById("btn-submit").classList.add("hide");
+            }
+
+            updateNavDots();
+        }
+
+        function selectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            loadQuestion(qIdx);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function goToQuestion(idx) {
+            loadQuestion(idx);
+        }
+
+        function confirmSubmit() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            let msg = "Naha anjeun yakin badé ngumpulkeun jawaban?";
+            if (unanswered > 0) {
+                msg = `Perhatosan! Aya ${unanswered} soal anu tacan dijawab. Yakin badé ngumpulkeun?`;
+            }
+            if (confirm(msg)) {
+                submitQuiz();
+            }
+        }
+
+        let finalScoreData = { score: 0, correct: 0, wrong: 0 };
+
+        function submitQuiz() {
+            clearInterval(timerInterval);
+
+            let correctCount = 0;
+            quizData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const wrongCount = quizData.length - correctCount;
+            const score = Math.round((correctCount / quizData.length) * 100);
+
+            finalScoreData = { score, correct: correctCount, wrong: wrongCount };
+
+            document.getElementById("screen-quiz").classList.add("hide");
+            document.getElementById("header-timer").classList.add("hide");
+            document.getElementById("screen-result").classList.remove("hide");
+
+            document.getElementById("res-name").innerText = studentInfo.name;
+            document.getElementById("res-class").innerText = studentInfo.classRoom;
+            document.getElementById("res-score").innerText = score;
+            document.getElementById("res-correct").innerText = correctCount;
+            document.getElementById("res-wrong").innerText = wrongCount;
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(6, 95, 70);
+            doc.rect(0, 0, 210, 35, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text("LAPORAN HASIL TRYOUT SAS BAHASA SUNDA", 105, 15, { align: "center" });
+            
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Sumatif Akhir Semester Kelas 9 - Kurikulum Merdeka", 105, 25, { align: "center" });
+
+            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "bold");
+            doc.text("Identitas Peserta Didik", 20, 50);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.text(`Nami Lengkap : ${studentInfo.name}`, 20, 60);
+            doc.text(`Kelas / Rombel : ${studentInfo.classRoom}`, 20, 68);
+            doc.text(`Tanggal Ujian  : ${new Date().toLocaleDateString('id-ID')}`, 20, 76);
+
+            doc.setDrawColor(203, 213, 225);
+            doc.setFillColor(248, 250, 252);
+            doc.roundedRect(20, 90, 170, 45, 3, 3, 'FD');
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(13);
+            doc.text("REKAPITULASI NILAI", 105, 102, { align: "center" });
+
+            doc.setFontSize(14);
+            doc.setTextColor(5, 150, 105);
+            doc.text(`SKOR AKHIR : ${finalScoreData.score} / 100`, 105, 115, { align: "center" });
+
+            doc.setFontSize(11);
+            doc.setTextColor(51, 65, 85);
+            doc.text(`Leres: ${finalScoreData.correct} soal    |    Salah: ${finalScoreData.wrong} soal    |    Total: ${quizData.length} soal`, 105, 126, { align: "center" });
+
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(10);
+            let remark = "Kaluaran hasil ieu sah diturunkeun tina aplikasi Tryout Interaktif SAS Bahasa Sunda Kelas 9.";
+            if (finalScoreData.score >= 80) remark = "Prestasi luar biasa! Pertahankeun sumanget diajar basa Sunda anjeun.";
+            else if (finalScoreData.score >= 60) remark = "Hasil anu cukup saé, langkung giat deui diajar materi Adat Istiadat & Pakeman Basa.";
+            else remark = "Perlu pengulangan penguasaan materi Girang Acara, Adat Istiadat, sareng Pakeman Basa.";
+            
+            doc.text(remark, 105, 155, { align: "center", maxWidth: 170 });
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.text("Disahkeun ku Sistem Tryout Mandiri", 105, 190, { align: "center" });
+            doc.text("Guru Mata Pelajaran Bahasa Sunda Kelas 9", 105, 196, { align: "center" });
+
+            doc.save(`Tryout_Sunda_${studentInfo.name.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        function restartTryout() {
+            if (confirm("Yakin badé ngamimitian deui ti awal?")) {
+                userAnswers = new Array(quizData.length).fill(null);
+                currentQuestionIndex = 0;
+                timeLeft = 45 * 60;
+                document.getElementById("screen-result").classList.add("hide");
+                document.getElementById("screen-start").classList.remove("hide");
+                document.getElementById("student-name").value = "";
+                document.getElementById("student-class").value = "";
+            }
+        }
+    </script>
+</body>
+</html>
